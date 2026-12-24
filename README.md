@@ -4,4 +4,4 @@ Jeu de survie 3D en monde ouvert, à jouer dans le navigateur : récoltez, bâti
 
 **Jouer : https://julianbonnaud1-alt.github.io/ile-des-brumals/**
 
-La partie est enregistrée dans le navigateur de chaque joueur. Le mode multijoueur n'est pas encore disponible sur cette version.
+La partie est enregistrée dans le navigateur de chaque joueur. À plusieurs : un joueur ouvre son monde dans le menu Multijoueur et donne son code à ses amis.
