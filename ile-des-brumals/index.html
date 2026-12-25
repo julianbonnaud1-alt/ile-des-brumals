@@ -515,7 +515,7 @@ const uT={value:0};
 const SKY=(()=>{const hf=ren.extensions.has('EXT_color_buffer_float')||ren.extensions.has('EXT_color_buffer_half_float'),HT=hf?THREE.HalfFloatType:THREE.UnsignedByteType,o=new THREE.OrthographicCamera(-1,1,1,-1,0,1),s=new THREE.Scene(),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2));q.frustumCulled=false;s.add(q);
  const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',M=(u,f,o={})=>new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:VS,fragmentShader:'varying vec2 v;'+f,...o});
  const lut=new THREE.WebGLRenderTarget(64,64,{type:HT,depthBuffer:false}),PW=1536,PH=320,NT_=48,pan=new THREE.WebGLRenderTarget(PW,PH,{type:HT,depthBuffer:false});pan.texture.wrapS=THREE.RepeatWrapping;pan.scissorTest=true;
- const sd={value:new THREE.Vector3(0,1,0)},ng={value:0},nh={value:new THREE.Color('#1c3354')},nz={value:new THREE.Color('#070d26')};
+ const sd={value:new THREE.Vector3(0,1,0)},ng={value:0},nh={value:new THREE.Color('#213b5f')},nz={value:new THREE.Color('#0a1230')};
  const lm=M({sd,ng,nh,nz},`uniform vec3 sd,nh,nz;uniform float ng;
  const float Rg=6360.,Rt=6460.;const vec3 bR=vec3(.005802,.013558,.0331),bO=vec3(.00065,.001881,.000085);const float bM=.0062,bE=.0069;
  vec3 dn(float h){return vec3(exp(-h/8.),exp(-h/1.2),max(0.,1.-abs(h-25.)/15.));}
@@ -559,8 +559,8 @@ const SKY=(()=>{const hf=ren.extensions.has('EXT_color_buffer_float')||ren.exten
   update(skyU,sunC,w){sd.value.copy(skyU.sd.value);ng.value=skyU.ng.value;cu.wt.value=w;cu.sc.value.copy(sunC);const ac=ren.autoClear;ren.autoClear=false;
    if(ls.distanceToSquared(sd.value)>2e-6||abs(ln-ng.value)>.004){ls.copy(sd.value);ln=ng.value;run(lm,lut)}
    {const h=hypot(sd.value.x,sd.value.z)||1;atmU.uSa.value.set(sd.value.x/h,sd.value.z/h)}atmU.uAmb.value=null;run(am_,amb);atmU.uAmb.value=amb.texture;
-   /* le temps file (sommeil, accueil, averse) : les nuages suivent plus vite */const hu=ps.distanceTo(sd.value)>.03||abs(pg-ng.value)>.05||abs(pw-w)>.08;if(ti===0||hu&&!hw)ps.copy(sd.value),pg=ng.value,pw=w;if(hu)hw=14;else hw=max(0,hw-1);
-   /* en temps normal, une bande de nuages toutes les deux images */const n=warm<3||fl>0?NT_:hw>0?8:(al^=1);fl=max(0,fl-1);for(let i=0;i<n;i++){const W=PW/NT_;pan.scissor.set(ti*W,0,W,PH);cm.blendAlpha=max(hw>0?.65:.2,1/(warm+1));cu.fj.value=np*.618%1;run(cm,pan);if(++ti>=NT_){ti=0;warm++;np++}}
+   /* le temps file (sommeil, accueil, averse) : les nuages suivent plus vite */const hu=ps.distanceTo(sd.value)>.12||abs(pg-ng.value)>.25||abs(pw-w)>.4;if(ti===0||hu&&!hw)ps.copy(sd.value),pg=ng.value,pw=w;if(hu)hw=24;else hw=max(0,hw-1);
+   /* en temps normal, une bande de nuages toutes les deux images */const n=warm<3||fl>0?NT_:hw>0?4:(al^=1);fl=max(0,fl-1);for(let i=0;i<n;i++){const W=PW/NT_;pan.scissor.set(ti*W,0,W,PH);cm.blendAlpha=max(hw>0?.65:.2,1/(warm+1));cu.fj.value=np*.618%1;run(cm,pan);if(++ti>=NT_){ti=0;warm++;np++}}
    ren.autoClear=ac}}})();
 /* ===== matière : cartes de relief, de rugosité et de creux, calculées par la carte graphique au chargement =====
    Une couche par matière : 0 herbe et terre, 1 roche, 2 sable, 3 neige, 4 bois, 5 pelage, 6 métal, 7 tissu.
@@ -615,7 +615,7 @@ const DETM=`{vec3 k=diffuseColor.rgb;float mx=max(k.r,max(k.g,k.b)),mn=min(k.r,m
  {vec3 wn=inverseTransformDirection(normal,viewMatrix);float wt=uWt*smoothstep(-.2,.7,wn.y);diffuseColor.rgb*=1.-.35*wt*(1.-me);roughnessFactor=mix(roughnessFactor,.16,wt*.75);}
  }`;
 const detV=s=>{s.uniforms.tD={value:detT};s.vertexShader='varying vec3 vDP,vDN;varying float vWs;\n'+s.vertexShader.replace('#include <fog_vertex>','{\n#ifdef USE_INSTANCING\nvDP=(instanceMatrix*vec4(position,1.)).xyz;vDN=mat3(instanceMatrix)*normal;vWs=1.;\n#else\nvDP=position;vDN=normal;vWs=0.;\n#endif\n}\n#include <fog_vertex>');s.fragmentShader=DETF+s.fragmentShader};
-const pbr=(K,o={},f)=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,...o});m.defines={...m.defines,KND:K};m.onBeforeCompile=s=>{f?.(s);detV(s);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',DETM);if(K===1)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','if(uAx.x>.5&&diffuseColor.g>max(diffuseColor.r,diffuseColor.b*1.5))outgoingLight+=reflectedLight.indirectDiffuse*vec3(.28,.2,-.25);\n#include <opaque_fragment>');if(K>1)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=reflectedLight.indirectDiffuse*.7;\n#include <opaque_fragment>');atm(s)};m.customProgramCacheKey=()=>'pbr'+K+(f?'f':'');return m};
+const pbr=(K,o={},f)=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,...o});m.defines={...m.defines,KND:K};m.onBeforeCompile=s=>{f?.(s);detV(s);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',DETM);if(K===1)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','if(uAx.x>.5&&diffuseColor.g>max(diffuseColor.r,diffuseColor.b*1.5))outgoingLight+=reflectedLight.indirectDiffuse*vec3(.62,.42,-.3);\n#include <opaque_fragment>');if(K>1)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=reflectedLight.indirectDiffuse*.7;\n#include <opaque_fragment>');atm(s)};m.customProgramCacheKey=()=>'pbr'+K+(f?'f':'');return m};
 const toon=pbr(0),skin=pbr(2),herM=pbr(3),hairM=pbr(4),basic=new THREE.MeshBasicMaterial({vertexColors:true});basic.color.setScalar(2.4);
 
 /* --- petite boîte à outils de modélisation : tout est fusionné en un seul mesh --- */
@@ -641,8 +641,8 @@ const PAL=['#ecd59a','#79b84e','#3f8a4a','#eef5f8','#54464a','#7d86a8','#66804a'
 const tmat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0}),CH=25;
 const TERF=` {/* matière fine du sol : herbe et terre, sable, neige, et roche dans les pentes */
  vec3 k=diffuseColor.rgb;float mx=max(k.r,max(k.g,k.b)),mn=min(k.r,min(k.g,k.b)),sno=smoothstep(.42,.6,mn),san=(1.-sno)*smoothstep(.03,.16,(k.r-k.g)/(mx+1e-4))*smoothstep(.16,.3,mx),ly=vW.x>1800.?1.:sno>.5?3.:san>.5?2.:0.;
- vec4 t=texture(tD,vec3(vW.xz*(ly<.5?.58:.46),ly)),t2=texture(tD,vec3(vW.zx*.083+.31,ly));vec4 g_=mix(t2,t,.7);vec2 dg=g_.xy*2.-1.;vec3 dl=vec3(dg.x,0.,dg.y)*(ly<.5?1.35:2.1);float ro=ly>2.5?.5:ly>1.5?.82:.9;
- if(fl<.97){vec3 dr;vec4 r=det(vW,N,1.,.3,dr);dl=mix(dr*1.5,dl,fl);r.a=.32+r.a*.5;g_=mix(r,g_,fl);ro=mix(.8,ro,fl);}
+ vec4 t=texture(tD,vec3(vW.xz*(ly<.5?.58:.46),ly)),t2=texture(tD,vec3(vW.zx*.083+.31,ly));vec4 g_=mix(t2,t,.7);vec2 dg=g_.xy*2.-1.;vec3 dl=vec3(dg.x,0.,dg.y)*(ly<.5?mix(.5,1.05,smoothstep(2.,9.,length(vViewPosition))):2.1);float ro=ly>2.5?.5:ly>1.5?.82:.9;
+ float fk=vW.x>1800.?fl:smoothstep(.02,.55,fl);if(fk<.97){vec3 dr;vec4 r=det(vW,N,1.,.3,dr);dl=mix(dr*1.5,dl,fk);r.a=.32+r.a*.5;g_=mix(r,g_,fk);ro=mix(.8,ro,fk);}
  normal=normalize(normal+(viewMatrix*vec4(dl,0.)).xyz);
  /* entre les brins, la terre ; sur les brins, la lumière */
  if(ly<.5){float so=(1.-smoothstep(.2,.5,g_.a+(b.g-.5)*.5))*fl,li=dot(k,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb*(.5+.82*g_.a),vec3(.34,.25,.16)*(li*.8+.03),so*.6);}else diffuseColor.rgb*=.42+1.1*g_.a;
@@ -923,7 +923,7 @@ const znF=new Uint8Array(ZN*ZN),znT=new THREE.DataTexture(znF,ZN,ZN,THREE.RedFor
   fragmentShader:AIRF+`uniform vec3 uSd,uSc,uSe,fc;uniform vec2 nf;uniform float uMi,uMh;uniform sampler2D uA,uN,nT;varying vec2 u;varying vec3 vW,vR;varying float vH;void main(){vec4 a=texture2D(uA,u);if(a.a<.34)discard;vec3 c=a.rgb*a.rgb,n=texture2D(uN,u).xyz*2.-1.;vec3 f=vec3(-vR.z,0.,vR.x);n=normalize(vR*n.x+vec3(0.,n.y,0.)+f*n.z);
   float mx=max(c.r,max(c.g,c.b)),sa=(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4),ge=clamp((c.g-max(c.r*.95,c.b*1.03))*9.,0.,1.),lu=dot(c,vec3(.3,.6,.1));{float q=ge*smoothstep(.22,.45,sa);c*=mix(vec3(1.),vec3(1.2,.95,.55),q);c.b=mix(c.b,min(c.b,c.g*.45),q);c.r=mix(c.r,max(c.r,c.g*.36),q);}c*=vec3(.84+.3*vH,.9+.18*fract(vH*7.),.86+.24*fract(vH*13.));
   c=mix(c,mix(vec3(2.,1.05,.2),vec3(1.9,.5,.2),step(.5,vH))*lu,ge*uSe.x*.88);c=mix(c,vec3(.86,.92,1.)*(.35+lu*1.5),(ge*.72+.12)*uSe.y);c=mix(c,vec3(1.9,1.2,1.5)*(lu*.8+.22),ge*uSe.z*.92*step(.5,vH));
-  vec3 L=uSd.y>-.05?uSd:-uSd;float d=clamp(dot(n,L)*.75+.25,0.,1.);vec3 v=normalize(vW-cameraPosition);c*=uSun*.318*(d*d*.95+.35*pow(max(dot(v,uSd),0.),3.)*ge)+skyA(uSd)*mix(vec3(1.),vec3(1.2,1.1,.62),ge)*(.62+.45*n.y)*(1.6-.6*smoothstep(-.1,.1,uSd.y));gl_FragColor=vec4(airF(c,vW,fc,nf,uSd,uSc,uMi,uMh),1.);}`});
+  vec3 L=uSd.y>-.05?uSd:-uSd;float d=clamp(dot(n,L)*.75+.25,0.,1.);vec3 v=normalize(vW-cameraPosition);c*=uSun*.318*(d*d*.95+.35*pow(max(dot(v,uSd),0.),3.)*ge)+skyA(uSd)*mix(vec3(1.),vec3(1.5,1.3,.62),ge)*(.62+.45*n.y)*(1.6-.6*smoothstep(-.1,.1,uSd.y));gl_FragColor=vec4(airF(c,vW,fc,nf,uSd,uSc,uMi,uMh),1.);}`});
  for(const l of L_){if(!l.length)continue;const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,0,0,1,1,0,-1,1,0],3));const p=new Float32Array(l.length*4),k=new Float32Array(l.length*2);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const at=new THREE.InstancedBufferAttribute(p,4);l.forEach(([n,j],i)=>{p.set([n.x,n.y,n.z,n.s],i*4);k.set([j+(ty[j].p?-.25:ty[j].a?0:.25),hash(round(n.x*7),round(n.z*7))],i*2);n.fa=at;n.fi=i;x0=min(x0,n.x);x1=max(x1,n.x);z0=min(z0,n.z);z1=max(z1,n.z)});g.setAttribute('aP',at);g.setAttribute('aK',new THREE.InstancedBufferAttribute(k,2));g.boundingSphere=new THREE.Sphere(v3((x0+x1)/2,20,(z0+z1)/2),hypot(x1-x0,z1-z0)/2+60);const m=new THREE.Mesh(g,fm);m.matrixAutoUpdate=false;farT.add(m)}
  farT.matrixAutoUpdate=false;scene.add(farT)}
 nodes.forEach((n,i)=>n.ix=i);const rare=nodes.filter(n=>!inCave(n.x)&&['filon','cristal','orn','diam'].includes(n.t));
