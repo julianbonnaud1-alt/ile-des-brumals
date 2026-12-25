@@ -553,13 +553,14 @@ const SKY=(()=>{const hf=ren.extensions.has('EXT_color_buffer_float')||ren.exten
  /* l'air voile aussi les nuages lointains */
  vec3 H=skyL(vec3(d.x,y,d.z),sd);float x=1.-exp(-tc*.021);C=mix(C,H*(1.-T),x);float f=smoothstep(.0004,.012,y);gl_FragColor=vec4(C*f,(1.-T)*f);}`,{transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.ConstantAlphaFactor,blendDst:THREE.OneMinusConstantAlphaFactor,blendAlpha:.3});
  const amb=new THREE.WebGLRenderTarget(1,1,{type:HT,depthBuffer:false}),am_=M({...atmU,sd},AIRF+'uniform vec3 sd;void main(){vec3 s=sd,c=skyL(vec3(-s.x,.5,-s.z),s)*.8+skyL(vec3(s.x+.01,.12,s.z),s)*.24;gl_FragColor=vec4(mix(vec3(dot(c,vec3(.3,.55,.15))),c,.72),1.);}');
- const ls=new THREE.Vector3(9,9,9);let ln=-1,ti=0,warm=0,np=0,fl=0;atmU.uLut.value=lut.texture;
+ const ls=new THREE.Vector3(9,9,9);let ln=-1,ti=0,warm=0,np=0,fl=0,hw=0,al=0,pg=0,pw=0;const ps=new THREE.Vector3(9,9,9);atmU.uLut.value=lut.texture;
  const run=(m,r)=>{q.material=m;ren.setRenderTarget(r);ren.render(s,o)};
  return{lut,pan,cu,reset(){warm=0},/* repeint tout le ciel d'un coup, après un saut dans le temps ou l'espace */chaud(k=1){fl=k},
   update(skyU,sunC,w){sd.value.copy(skyU.sd.value);ng.value=skyU.ng.value;cu.wt.value=w;cu.sc.value.copy(sunC);const ac=ren.autoClear;ren.autoClear=false;
    if(ls.distanceToSquared(sd.value)>2e-6||abs(ln-ng.value)>.004){ls.copy(sd.value);ln=ng.value;run(lm,lut)}
    {const h=hypot(sd.value.x,sd.value.z)||1;atmU.uSa.value.set(sd.value.x/h,sd.value.z/h)}atmU.uAmb.value=null;run(am_,amb);atmU.uAmb.value=amb.texture;
-   const n=warm<3||fl>0?NT_:1;fl=max(0,fl-1);for(let i=0;i<n;i++){const W=PW/NT_;pan.scissor.set(ti*W,0,W,PH);cm.blendAlpha=max(.2,1/(warm+1));cu.fj.value=np*.618%1;run(cm,pan);if(++ti>=NT_){ti=0;warm++;np++}}
+   /* le temps file (sommeil, accueil, averse) : les nuages suivent plus vite */const hu=ps.distanceTo(sd.value)>.03||abs(pg-ng.value)>.05||abs(pw-w)>.08;if(ti===0||hu&&!hw)ps.copy(sd.value),pg=ng.value,pw=w;if(hu)hw=14;else hw=max(0,hw-1);
+   /* en temps normal, une bande de nuages toutes les deux images */const n=warm<3||fl>0?NT_:hw>0?8:(al^=1);fl=max(0,fl-1);for(let i=0;i<n;i++){const W=PW/NT_;pan.scissor.set(ti*W,0,W,PH);cm.blendAlpha=max(hw>0?.65:.2,1/(warm+1));cu.fj.value=np*.618%1;run(cm,pan);if(++ti>=NT_){ti=0;warm++;np++}}
    ren.autoClear=ac}}})();
 /* ===== matière : cartes de relief, de rugosité et de creux, calculées par la carte graphique au chargement =====
    Une couche par matière : 0 herbe et terre, 1 roche, 2 sable, 3 neige, 4 bois, 5 pelage, 6 métal, 7 tissu.
@@ -922,7 +923,7 @@ const znF=new Uint8Array(ZN*ZN),znT=new THREE.DataTexture(znF,ZN,ZN,THREE.RedFor
   fragmentShader:AIRF+`uniform vec3 uSd,uSc,uSe,fc;uniform vec2 nf;uniform float uMi,uMh;uniform sampler2D uA,uN,nT;varying vec2 u;varying vec3 vW,vR;varying float vH;void main(){vec4 a=texture2D(uA,u);if(a.a<.34)discard;vec3 c=a.rgb*a.rgb,n=texture2D(uN,u).xyz*2.-1.;vec3 f=vec3(-vR.z,0.,vR.x);n=normalize(vR*n.x+vec3(0.,n.y,0.)+f*n.z);
   float mx=max(c.r,max(c.g,c.b)),sa=(mx-min(c.r,min(c.g,c.b)))/(mx+1e-4),ge=clamp((c.g-max(c.r*.95,c.b*1.03))*9.,0.,1.),lu=dot(c,vec3(.3,.6,.1));{float q=ge*smoothstep(.22,.45,sa);c*=mix(vec3(1.),vec3(1.2,.95,.55),q);c.b=mix(c.b,min(c.b,c.g*.45),q);c.r=mix(c.r,max(c.r,c.g*.36),q);}c*=vec3(.84+.3*vH,.9+.18*fract(vH*7.),.86+.24*fract(vH*13.));
   c=mix(c,mix(vec3(2.,1.05,.2),vec3(1.9,.5,.2),step(.5,vH))*lu,ge*uSe.x*.88);c=mix(c,vec3(.86,.92,1.)*(.35+lu*1.5),(ge*.72+.12)*uSe.y);c=mix(c,vec3(1.9,1.2,1.5)*(lu*.8+.22),ge*uSe.z*.92*step(.5,vH));
-  vec3 L=uSd.y>-.05?uSd:-uSd;float d=clamp(dot(n,L)*.75+.25,0.,1.);vec3 v=normalize(vW-cameraPosition);c*=uSun*.318*(d*d*.95+.35*pow(max(dot(v,uSd),0.),3.)*ge)+skyA(uSd)*mix(vec3(1.),vec3(1.2,1.1,.62),ge)*(.62+.45*n.y);gl_FragColor=vec4(airF(c,vW,fc,nf,uSd,uSc,uMi,uMh),1.);}`});
+  vec3 L=uSd.y>-.05?uSd:-uSd;float d=clamp(dot(n,L)*.75+.25,0.,1.);vec3 v=normalize(vW-cameraPosition);c*=uSun*.318*(d*d*.95+.35*pow(max(dot(v,uSd),0.),3.)*ge)+skyA(uSd)*mix(vec3(1.),vec3(1.2,1.1,.62),ge)*(.62+.45*n.y)*(1.6-.6*smoothstep(-.1,.1,uSd.y));gl_FragColor=vec4(airF(c,vW,fc,nf,uSd,uSc,uMi,uMh),1.);}`});
  for(const l of L_){if(!l.length)continue;const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,0,0,1,1,0,-1,1,0],3));const p=new Float32Array(l.length*4),k=new Float32Array(l.length*2);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const at=new THREE.InstancedBufferAttribute(p,4);l.forEach(([n,j],i)=>{p.set([n.x,n.y,n.z,n.s],i*4);k.set([j+(ty[j].p?-.25:ty[j].a?0:.25),hash(round(n.x*7),round(n.z*7))],i*2);n.fa=at;n.fi=i;x0=min(x0,n.x);x1=max(x1,n.x);z0=min(z0,n.z);z1=max(z1,n.z)});g.setAttribute('aP',at);g.setAttribute('aK',new THREE.InstancedBufferAttribute(k,2));g.boundingSphere=new THREE.Sphere(v3((x0+x1)/2,20,(z0+z1)/2),hypot(x1-x0,z1-z0)/2+60);const m=new THREE.Mesh(g,fm);m.matrixAutoUpdate=false;farT.add(m)}
  farT.matrixAutoUpdate=false;scene.add(farT)}
 nodes.forEach((n,i)=>n.ix=i);const rare=nodes.filter(n=>!inCave(n.x)&&['filon','cristal','orn','diam'].includes(n.t));
@@ -993,7 +994,7 @@ const FX=(()=>{const o=new THREE.OrthographicCamera(-1,1,1,-1,0,1),s=new THREE.S
   if(mb>0.){vec2 ve=vel(v,texture2D(d,v).r)*mb;float l=length(ve*os);if(l>1.5){ve*=min(1.,os.x*.022/l);float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00583))))-.5;vec3 s=c;for(int i=0;i<7;i++)s+=texture2D(t,v+ve*((float(i)+.5+j)/7.-.5)).rgb;c=mix(c,s/8.,smoothstep(1.5,4.,l));}}
   c=mix(c,texture2D(b,v).rgb,.085)+texture2D(b,v).rgb*.05;if(sp.z>0.)c+=texture2D(g,v).rgb*sc*sp.z*.3;
   float ev=clamp(pow(.3/max(texture2D(e,vec2(.5)).r,.02),.5),.55,1.5);c*=ev*1.06;
-  float l=dot(c,vec3(.25,.65,.1));c=max(mix(vec3(l),c,1.15*sat-ko*.95),0.)*gr;c=.18*pow(c/.18,vec3(1.13));c=mix(c,(c*.55+l*.25)*vec3(.35,.85,1.05)+vec3(0.,.05,.08),uw*.8);
+  float l=dot(c,vec3(.25,.65,.1));c=max(mix(vec3(l),c,1.09*sat-ko*.95),0.)*gr;c=.18*pow(c/.18,vec3(1.13));c=mix(c,(c*.55+l*.25)*vec3(.35,.85,1.05)+vec3(0.,.05,.08),uw*.8);
   c=aces(c);l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,1.1);c*=mix(vec3(.95,1.,1.07),vec3(1.035,1.,.955),smoothstep(.05,.6,l));
   vec2 q=qc*vec2(min(asp,1.4),1.);c*=1.-dot(q,q)*(.36+ko*1.1);gl_FragColor=vec4(max(c,0.),1.);
   #include <colorspace_fragment>
@@ -1804,7 +1805,7 @@ const add=(...l)=>l.forEach(([o,q,c,l,s])=>RC.push({o,q,c,l,s}));add(['scan',1,{
 const hc={};function held(id){const g=geoOf(id);const m=new THREE.Mesh(g,matOf(id));m.castShadow=true;return m}
 /* rendu des icônes et portraits à partir des vrais modèles 3D */
 await load(.75,_T('Portraits des Brumals'));
-const IC={};const aniU={value:1};let icn,drawHero,shotO,shotAv;{const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(112,112);const rr=r.render.bind(r);r.render=(a,b)=>{aniU.value=.4;rr(a,b);aniU.value=1};const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(28,1,.1,60);s.add(new THREE.HemisphereLight(0xffffff,0x7a8f96,1.9));const l=new THREE.DirectionalLight(0xfff2dd,2.4);l.position.set(3,5,4);s.add(l);
+const IC={};const aniU={value:1};let icn,drawHero,shotO,shotAv;{const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(112,112);const rr=r.render.bind(r);/* les vignettes ont leur propre moteur, sans l'image du ciel : elles gardent leur éclairage de studio */r.render=(a,b)=>{const u=atmU.uAx.value,x=u.x;u.x=0;aniU.value=.4;rr(a,b);aniU.value=1;u.x=x};const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(28,1,.1,60);s.add(new THREE.HemisphereLight(0xffffff,0x7a8f96,1.9));const l=new THREE.DirectionalLight(0xfff2dd,2.4);l.position.set(3,5,4);s.add(l);
  const shot=(o,a,e=.35)=>{s.add(o);const b=new THREE.Box3().setFromObject(o),q=b.getBoundingSphere(new THREE.Sphere()),d=q.radius/sin(.245)*.88;c.position.set(q.center.x+sin(a)*cos(e)*d,q.center.y+sin(e)*d,q.center.z+cos(a)*cos(e)*d);c.lookAt(q.center);r.render(s,c);s.remove(o);return r.domElement.toDataURL()};
  shotO=(o,a,e,s=300)=>{r.setSize(s,s);const u=shot(o,a,e);r.setSize(112,112);return u};
  let i=0;for(const k in HM){let o=held(k);if(k==='coffre'||k==='coffreF'){const g=new THREE.Group();g.add(o,mesh(lidOn(k==='coffreF')));o=g}if(IT[k].k==='tool'||IT[k].k==='bow')o.rotation.z=-.7;IC[k]=shot(o,IT[k].k==='build'?.6:.25);if(++i%12===0)await load(.75+i/300,_T('Portraits des Brumals'))}
