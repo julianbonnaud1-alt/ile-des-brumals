@@ -1,0 +1,1 @@
+(()=>{const L=[];scene.traverse(o=>{if(o.isMesh&&o.visible&&o.position&&hypot(o.matrixWorld.elements[12]-241,o.matrixWorld.elements[14]-180)<60&&o.geometry.attributes.position.count<4000)L.push([o.geometry.type,o.material.type,o.material.transparent,o.material.opacity,o.scale.x.toFixed(2),o.material.color?.getHexString()].join(' '))});return L.join('\n')})()

@@ -44,4 +44,5 @@ rep("im.userData.f1=geoF[G1]||lowG(geoL[G1],13);im.userData.f2=lowG(geoC[G1]||ge
 rep("sm=new THREE.InstancedMesh(lowG(geoC[G1]||geoL[G1],17),nmat,N_);","sm=new THREE.InstancedMesh(arbT(t)?geoS[t]:lowG(geoS[t],15),nmat,N_);sm.customDepthMaterial=arbT(t)?ombA:ombN;")
 exec(rd('build2.py'))
 exec(rd('build3.py'))
+exec(rd('build4.py'))
 open(R+'/ile-des-brumals/index.html','w').write(s);print('ok',len(s))

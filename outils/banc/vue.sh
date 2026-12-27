@@ -1,0 +1,5 @@
+#!/bin/bash
+# vue.sh prefixe "nom|expression js rendant {x,z,cam:[..7]} ou {x,z,cy}|extra json" ... : vues libres, reparties sur 3 ports, puis planche
+cd /tmp/claude-0/s/766091449422/scratchpad/bench;O=$1;shift;V=("$@");for v in "${V[@]}";do rm -f ../out/${O}_${v%%|*}.jpg;done;P=(9200 9210 9220);for i in 0 1 2;do (for((k=i;k<${#V[@]};k+=3));do IFS='|' read n e x <<<"${V[k]}";node -e '
+const [,p,o,e,x]=process.argv;(async()=>{const q=b=>fetch("http://127.0.0.1:"+p,{method:"POST",body:JSON.stringify(b)}).then(r=>r.json());const r=await q({js:"JSON.stringify("+e+")"});if(!r.r){console.log(o,r.err?.slice(0,300));return}const s=await q({shot:"/tmp/claude-0/s/766091449422/scratchpad/out/"+o+".jpg",a:{t:.42,qm:1,n:6,...JSON.parse(r.r),...JSON.parse(x||"{}")}});const l=(s.log||[]).filter(q=>!/ERR_FAILED|warning/.test(q));if(s.err||l.length)console.log(o,s.err?.slice(0,300),l.join().slice(0,500))})()' ${P[i]} ${O}_$n "$e" "$x";done) & done;wait
+rm -f ./none;F=();for v in "${V[@]}";do F+=(../out/${O}_${v%%|*}.jpg);done;python3 ../photos/sheet.py ../out/$O.jpg ${C:-2} ${W:-960} ${H:-540} ${F[@]}

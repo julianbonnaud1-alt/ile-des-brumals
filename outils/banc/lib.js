@@ -17,3 +17,9 @@ window.__shot=async a=>{const ev=window.__ev;window.__a=a;
    if(a.turn)cy+=a.turn/60;if(a.pre)eval(a.pre);FX.render()})()`);
   if(a.seq&&i>=n)out.push(cv.toDataURL('image/jpeg',.95));if(i%4===3&&i<n+(a.seq||0)-1)await new Promise(r=>setTimeout(r))}
  return a.seq?out:cv.toDataURL(a.png?'image/png':'image/jpeg',.95)};
+window.__ev("window.__vu=(x,z,a,r,h,t)=>({x:x+Math.sin(a)*3,z:z+Math.cos(a)*3,nohero:1,cam:[x+Math.sin(a)*r,getH(x,z)+h,z+Math.cos(a)*r,x,getH(x,z)+t,z,1]});1");
+
+/* jouer : k(code) enfonce une touche, r(code) la lâche, av(secondes, images rendues) fait avancer le jeu */
+window.__ev("window.__k=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c,key:c,bubbles:true}));window.__r=c=>dispatchEvent(new KeyboardEvent('keyup',{code:c,key:c,bubbles:true}));window.__av=(s,im=8)=>{try{noLock=true}catch(e){}if(menu==='set')open('');const n=Math.round(s*30);for(let i=0;i<n;i++){step(1/30);if(i>=n-im)FX.render()}const g=ren.getContext(),b=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);return JSON.stringify({x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),hp:P.hp,tod:+tod.toFixed(3)})};1");
+/* passe l'accueil comme un joueur : Terminé, puis le premier Brumal */
+window.__ev("window.__deb=()=>{try{noLock=true}catch(e){}if(!playing)startGame(0);const v=[];if(!P.team?.length)for(let i=0;i<60&&!menu;i++)step(.05);for(let i=0;i<8;i++){if(!menu)for(let j=0;j<12&&!menu;j++)step(.05);if(!menu)break;const b=[...document.querySelectorAll('#menu button,#menu [data-fs],#menu b,#menu span,#menu i')].filter(b=>b.offsetParent&&!b.disabled),q=['Terminé','Choisir','Commencer','Compris','Fermer','Plus tard'].map(t=>b.find(e=>e.textContent.trim()===t)).find(Boolean);if(!q)break;v.push(q.textContent.trim());q.click();step(1/30)}keys.clear();WX.on=0;return v.join('>')+'|'+menu+'|'};1");

@@ -1,0 +1,3 @@
+#!/bin/bash
+# bloc 1-2 : construit puis vues ; usage : perles.sh prefix vues...
+cd /tmp/claude-0/s/766091449422/scratchpad/bench; ./dev.sh | grep -v '"load"' | cut -c1-600; ./vue.sh "$@"
