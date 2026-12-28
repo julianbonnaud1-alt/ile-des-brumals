@@ -217,3 +217,17 @@ rep("hi.b=min(hi.b,mix(hi.b,hi.g*.36,vert));","hi.b=min(hi.b,mix(hi.b,hi.g*.36,v
 # --- objets pleins : ne s'effacent que s'ils cachent vraiment le héros
 rep("nf=max(nf,.88*smoothstep(1.25,.55,length(cross(q,h)))","nf=max(nf,.88*smoothstep(fe?1.25:.68,fe?.55:.42,length(cross(q,h)))")
 rep("nf=isC>.5||abs(vMapUv.x-2.5)<.2?","bool fe=isC>.5||abs(vMapUv.x-2.5)<.2;nf=fe?")
+# --- chargement : rochers calculés sur leurs sommets uniques (six fois moins), sphères de départ gardées en mémoire ; même forme au bit près
+a=s.index("const smoo=");b=s.index("\n",a)
+s=s[:a]+"""const smoo=(g,id)=>{const p=g.attributes.position,c=p.count;g.computeVertexNormals();if(!id){const M=new Map(),k=v=>Math.round(v*500)+65536;id=new Uint32Array(c);for(let i=0;i<c;i++){const q=(k(p.getX(i))*131072+k(p.getY(i)))*131072+k(p.getZ(i));let v=M.get(q);if(v===undefined)M.set(q,v=M.size);id[i]=v}}const A=g.attributes.normal.array,S=new Float64Array(c*3);for(let i=0;i<c;i++){const j=id[i]*3;S[j]+=A[i*3];S[j+1]+=A[i*3+1];S[j+2]+=A[i*3+2]}for(let i=0;i<c;i++){const j=id[i]*3,x=S[j],y=S[j+1],z=S[j+2],l=hypot(x,y,z)||1;A[i*3]=x/l;A[i*3+1]=y/l;A[i*3+2]=z/l}};
+/* sphères de départ des rochers, gardées en mémoire avec la liste de leurs sommets confondus */
+const icoM={},icoU=d=>icoM[d]??=(()=>{const g=new THREE.IcosahedronGeometry(1,d),p=g.attributes.position,M=new Map(),id=new Uint32Array(p.count),U=[];for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*1e5)).join();let v=M.get(k);if(v===undefined){M.set(k,v=U.length);U.push(i)}id[i]=v}return{g,id,U}})();"""+s[b:]
+rep("const g=new THREE.IcosahedronGeometry(1,dt>4?a_(dt,sx)-(sx<.7?1:0):a_(dt+1,sx)),p=g.attributes.position,","const ic=icoU(dt>4?a_(dt,sx)-(sx<.7?1:0):a_(dt+1,sx)),g=ic.g.clone(),p=g.attributes.position,U_=ic.U,N_=new Float32Array(U_.length*3),")
+rep("\n for(let i=0;i<p.count;i++){const X=p.getX(i),Y_=p.getY(i),Z=p.getZ(i);let s=Math.pow(","\n for(let u=0;u<U_.length;u++){const i=U_[u],X=p.getX(i),Y_=p.getY(i),Z=p.getZ(i);let s=Math.pow(")
+rep("p.setXYZ(i,X*f*sx*e,Y_*f*sy*(1+.8*b),Z*f*sz*e)}}smoo(g);","N_[u*3]=X*f*sx*e;N_[u*3+1]=Y_*f*sy*(1+.8*b);N_[u*3+2]=Z*f*sz*e}}for(let i=0;i<p.count;i++){const u=ic.id[i]*3;p.setXYZ(i,N_[u],N_[u+1],N_[u+2])}smoo(g,ic.id);")
+# --- mémoire : grottes, ruines et monuments passent aussi par le compacteur du jeu (sommets partagés)
+rep("const g=mergeN(Q),w=new THREE.Mesh(g,nmat);","const g=packG(mergeN(Q)),w=new THREE.Mesh(g,nmat);")
+rep("const m=new THREE.Mesh(mergeN(o),nmat);m.geometry.applyMatrix4(","const m=new THREE.Mesh(packG(mergeN(o)),nmat);m.geometry.applyMatrix4(")
+rep("return{g:mergeN(q.p),c:q.c}","return{g:packG(mergeN(q.p)),c:q.c}")
+# --- griffes de pierre : quatre crocs courbes d'un seul tenant, stries en long, pointe usée et plus claire (avant : cylindre + cône mal joints)
+rep("[0,1,2,3].map(i=>{const x=(i-1.5)*.95,h=2.4+(i%2)*.9;return[L('#3a3052',[x,-.4,0],[x*1.1,h*.6,.25],.34,.24),L('#4a3f66',[x*1.1,h*.6,.25],[x*1.05,h,1.05],.24,.03)]})","""[0,1,2,3].map(i=>lv_(H=>{const x=(i-1.5)*.92+(hash(i,4)-.5)*.16,h=2.45+(i%2)*.85+hash(i,9)*.2,n=H?12:6,sp=(i-1.5)*.16;return tige([...Array(n)].map((_,k)=>{const t=k/(n-1),a=t*1.75;return[x+sp*sin(t*2.2),-.45+(h+.45)*sin(a*.9)/sin(1.575),-.12+1.35*t**2.4,.36*(1-t)**.62*(1-.18*t)+.012]}),H?12:7,'#3d3357',{m:4,c2:'#7d7096',nc:7,ct:.13})}))""")
