@@ -231,3 +231,13 @@ rep("const m=new THREE.Mesh(mergeN(o),nmat);m.geometry.applyMatrix4(","const m=n
 rep("return{g:mergeN(q.p),c:q.c}","return{g:packG(mergeN(q.p)),c:q.c}")
 # --- griffes de pierre : quatre crocs courbes d'un seul tenant, stries en long, pointe usée et plus claire (avant : cylindre + cône mal joints)
 rep("[0,1,2,3].map(i=>{const x=(i-1.5)*.95,h=2.4+(i%2)*.9;return[L('#3a3052',[x,-.4,0],[x*1.1,h*.6,.25],.34,.24),L('#4a3f66',[x*1.1,h*.6,.25],[x*1.05,h,1.05],.24,.03)]})","""[0,1,2,3].map(i=>lv_(H=>{const x=(i-1.5)*.92+(hash(i,4)-.5)*.16,h=2.45+(i%2)*.85+hash(i,9)*.2,n=H?12:6,sp=(i-1.5)*.16;return tige([...Array(n)].map((_,k)=>{const t=k/(n-1),a=t*1.75;return[x+sp*sin(t*2.2),-.45+(h+.45)*sin(a*.9)/sin(1.575),-.12+1.35*t**2.4,.36*(1-t)**.62*(1-.18*t)+.012]}),H?12:7,'#3d3357',{m:4,c2:'#7d7096',nc:7,ct:.13})}))""")
+# --- tonneau de l'épave : douves bombées, cercles de fer, couché dans le sable (avant : un cylindre)
+rep("Y('#7d5f42',-2.9,.28,2.7,.3,.68,.3));return o};","""tonneau_(.335,.8).rotateZ(1.42).rotateY(.55).translate(-2.9,.27,2.75));return o};""")
+rep("const coque_=()=>{","""const tonneau_=(R_,h)=>{const P=[],F=[],rr=y=>R_*(1-.17*(y/h*2)**2),ad=(r,y,k)=>{P.push([r,y]);F.push(k)};ad(0,h*.45,2);ad(rr(h/2)-.035,h*.45,2);ad(rr(h/2)-.03,h*.5,1);for(const[y,k]of[[.5,0],[.455,0],[.45,3],[.375,3],[.37,0],[.24,0],[.235,3],[.17,3],[.165,0],[0,0],[-.165,0],[-.17,3],[-.235,3],[-.24,0],[-.37,0],[-.375,3],[-.45,3],[-.455,0],[-.5,0]])ad(rr(y*h)+(k===3?.011:0),y*h,k);ad(rr(h/2)-.03,-h*.5,1);ad(rr(h/2)-.035,-h*.45,2);ad(0,-h*.45,2);
+ return tour(P,48,(a,i,j)=>F[i]===3?tnt('#4c4a49',.8+.35*hash(j>>1,i)):tnt(['#8a6a4a','#7b5c3f','#94734f'][floor(hash(j>>2,F[i]===2?7:3)*3)],(j%4?1:.42)*(F[i]===2?.72:1)*(.86+.24*hash(j>>2,i))),{m:2})};
+const coque_=()=>{""")
+# --- pied des champignons prolongé sous terre : plus de base visible au-dessus du vide sur les pentes
+rep("const o=[...cap,tige([0,.05,.14,.3,.5,.7,.86,1].map(","const o=[...cap,tige([[x,y-min(1.3,h*.27),z,s*1.35]].concat([0,.05,.14,.3,.5,.7,.86,1].map(")
+rep("s*(1+.75*exp(-t*9)-.22*t+.06*sin(t*9+ph))]),12,pc,","s*(1+.75*exp(-t*9)-.22*t+.06*sin(t*9+ph))])),12,pc,")
+# --- pied des champignons terni au ras du sol
+rep("co:t=>.72+.34*sst(0,.3,t)-.3*sst(.8,1,t)})]","co:t=>.3+.76*sst(.12,.5,t)-.3*sst(.82,1,t)})]")
