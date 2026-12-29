@@ -1,0 +1,1 @@
+(()=>{qm=2;setQ();if(!playing)startGame(0);dunEnter(0);for(let i=0;i<20;i++)step(1/30);FX.render();return JSON.stringify([!!DUN,P.x|0,P.y|0,P.z|0,ren.getContext().getError(),(ren.info.programs||[]).filter(p=>p.diagnostics&&!p.diagnostics.runnable).length])})()

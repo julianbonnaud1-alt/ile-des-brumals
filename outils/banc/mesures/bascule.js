@@ -1,0 +1,3 @@
+(()=>{const g=ren.getContext(),R=[];if(!playing)startGame(0);WX.on=0;P.x=60;P.z=217;P.y=getH(P.x,P.z)+.02;tod=.42;const lum=()=>{const w=g.drawingBufferWidth,h=g.drawingBufferHeight,b=new Uint8Array(4),o=[];for(const[u,v]of[[.5,.2],[.3,.4],[.8,.3],[.5,.9],[.2,.75]]){g.bindFramebuffer(g.READ_FRAMEBUFFER,null);g.readPixels(w*u|0,h*v|0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);o.push([...b].slice(0,3).join('.'))}return o.join(' ')};
+for(const q of [2,1,2,0]){qm=q;setQ();lod(P.x,P.z,true);const t=performance.now();for(let i=0;i<3;i++){step(1/60);FX.render()}R.push([q,ECO.on,lum(),performance.now()-t|0,g.getError(),(ren.info.programs||[]).length])}
+const bad=(ren.info.programs||[]).filter(p=>p.diagnostics&&!p.diagnostics.runnable).map(p=>p.name);return JSON.stringify([R,bad])})()

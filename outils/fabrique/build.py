@@ -45,4 +45,5 @@ rep("sm=new THREE.InstancedMesh(lowG(geoC[G1]||geoL[G1],17),nmat,N_);","sm=new T
 exec(rd('build2.py'))
 exec(rd('build3.py'))
 exec(rd('build4.py'))
+exec(rd('build5.py'))
 open(R+'/ile-des-brumals/index.html','w').write(s);print('ok',len(s))

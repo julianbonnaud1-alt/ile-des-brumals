@@ -1,0 +1,5 @@
+(()=>{const out={};qm=2;setQ();if(!playing)startGame(0);WX.on=0;for(const c of[...cs])if(cs.length>8&&!c.d?.o){}
+for(const[n,x,z,c]of[['prairie',60,217,.6],['foret',535,186,1.2],['jungle',800,-82,.4]]){P.x=x;P.z=z;P.y=getH(x,z)+.02;cy=c;cp=-.12;tod=.42;lod(x,z,true);for(let i=0;i<3;i++)step(1/60);
+const o0=ren.renderBufferDirect;let cur={};ren.renderBufferDirect=function(cam_,sc,geo,mat,obj,grp){const a=ren.info.render.triangles;o0.call(ren,cam_,sc,geo,mat,obj,grp);const d=ren.info.render.triangles-a,rt=ren.getRenderTarget(),p=cam_===cam?'scene':cam_===sun.shadow.camera?'ombre1':cam_===sun2.shadow.camera?'ombre2':cam_.isOrthographicCamera&&!cam_.parent?'ecran':'autre';const q=cur[p]??=[0,0];q[0]+=d;q[1]++};
+const F=[];ren.info.autoReset=false;for(let i=0;i<6;i++){cur={};step(1/60);const t=performance.now();ren.info.reset();FX.render();F.push(cur)}ren.renderBufferDirect=o0;ren.info.autoReset=true;const S={};for(const f of F)for(const k in f){S[k]??=[0,0];S[k][0]+=f[k][0]/6/1e3;S[k][1]+=f[k][1]/6}for(const k in S)S[k]=S[k].map(v=>Math.round(v));out[n]=S}
+return JSON.stringify(out)})()

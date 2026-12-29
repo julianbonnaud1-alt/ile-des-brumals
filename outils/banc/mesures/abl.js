@@ -1,0 +1,10 @@
+(()=>{qm=2;setQ();if(!playing)startGame(0);WX.on=0;const W=window.__s||[60,217,.6];P.x=W[0];P.z=W[1];P.y=getH(P.x,P.z)+.02;cy=W[2];cp=-.12;tod=.42;lod(P.x,P.z,true);for(let i=0;i<12;i++){step(1/60);FX.render()}
+const g=ren.getContext(),b=new Uint8Array(4),sy=()=>{const f=g.getParameter(g.READ_FRAMEBUFFER_BINDING);g.bindFramebuffer(g.READ_FRAMEBUFFER,null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);g.bindFramebuffer(g.READ_FRAMEBUFFER,f)};
+const RT=(w,h)=>{const r=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType});r.depthTexture=new THREE.DepthTexture(w,h);r.depthTexture.type=THREE.UnsignedIntType;return r},A=RT(1152,648),B=RT(64,36);ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=false;
+const t=(r,n=3)=>{let m=1e9;for(let i=0;i<n;i++){ren.setRenderTarget(r);sy();const a=performance.now();ren.render(scene,cam);sy();m=min(m,performance.now()-a)}return m};
+const nz=[];for(const G_ of ZG.values())for(const z of G_.userData.l)nz.push(z);const ty=z=>nodes.find(n=>n.im===z)?.t||'?';const C={};const add=(k,o)=>o&&(C[k]??=[]).push(o);
+for(const z of nz)if(z.visible&&z.parent.visible){const k=ty(z);add(/^bu_|fleur|roseau|foug/.test(k)?'buissons':/rocher|roche/.test(k)?'rochers':'arbres',z)}
+for(const[m]of chunks)add('terrain',m);add('herbe',grass);add('ciel',sky);add('eau',water);add('loin',farT);for(const m of farL)add('loin',m);for(const c of cs)add('creatures',c.o);add('heros',hero);
+const seen=new Set(Object.values(C).flat());scene.children.forEach(o=>{if(!seen.has(o)&&o.visible&&!o.isLight&&![...ZG.values()].includes(o))add('reste '+(o.isMesh?(o.geometry.index?o.geometry.index.count/3:o.geometry.attributes.position?.count/3|0)+'x'+(o.geometry.instanceCount??o.count??1)+(o.material.name||o.material.type):o.type),o)});
+t(A,2);const T0=t(A,4),S0=t(B,4),R=[['TOUT',T0|0,S0|0]];for(const k in C){const v=C[k].map(o=>o.visible);C[k].forEach(o=>o.visible=false);const a=T0-t(A,2),s=S0-t(B,2);C[k].forEach((o,i)=>o.visible=v[i]);if(a>6||s>3)R.push([k,Math.round(a),Math.round(s)])}
+ren.shadowMap.autoUpdate=true;ren.setRenderTarget(null);A.dispose();B.dispose();return JSON.stringify(R.sort((a,b)=>b[1]-a[1]))})()

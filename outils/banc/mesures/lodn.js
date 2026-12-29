@@ -1,0 +1,3 @@
+(()=>{const T={};const tri=g=>g?Math.round((g.index?g.index.count:g.attributes.position.count)/3):0;for(const G_ of ZG.values())for(const z of G_.userData.l){const n=nodes.find(n=>n.im===z);const t=n?.t||'?',U=z.userData;T[t]??=[tri(U.hi),tri(U.lo),tri(U.f1),tri(U.f2),tri(U.sm?.geometry),U.far,0];T[t][6]+=z.count}
+const big=[];scene.traverse(o=>{if(o.isMesh){const n=tri(o.geometry);if(n===15680||(o.isInstancedMesh&&o.count===750))big.push([n,o.count,o.name,o.material.type,o.position.toArray().map(v=>v|0),o.parent?.type,Object.keys(o.userData).join(),o.geometry.boundingSphere?.radius|0])}});
+return JSON.stringify([Object.entries(T).map(([k,v])=>k+' '+v.join('/')),big.slice(0,10),big.length])})()

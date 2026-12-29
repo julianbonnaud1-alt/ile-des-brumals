@@ -1,0 +1,4 @@
+(()=>{qm=2;setQ();if(!playing)startGame(0);WX.on=0;P.s.avd=1;P.s.sta=1;menu=null;$('av')&&open('');P.x=60;P.z=217;P.y=getH(P.x,P.z)+.02;cy=.6;cp=-.12;tod=.42;lod(P.x,P.z,true);for(let i=0;i<4;i++){step(1/60);FX.render()}
+const g=ren.getContext(),w=192,h=108,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});let a=null;const D=[];keys.add('fwd');keys.add('run');const t0=performance.now();
+for(let i=0;i<46&&performance.now()-t0<50000;i++){step(1/30);FX.render();x.drawImage(ren.domElement,0,0,w,h);const d=x.getImageData(0,0,w,h).data;if(a){let s=0,m=0;for(let j=0;j<d.length;j+=4){const e=abs(d[j]-a[j])+abs(d[j+1]-a[j+1])+abs(d[j+2]-a[j+2]);s+=e;if(e>120)m++}D.push([+(s/(w*h*3)).toFixed(2),m])}a=d}
+keys.clear();return JSON.stringify([P.x|0,P.z|0,D.map(q=>q[0]+'/'+q[1]).join(' ')])})()

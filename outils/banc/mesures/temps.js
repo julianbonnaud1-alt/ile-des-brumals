@@ -1,0 +1,1 @@
+(()=>{const T={};const t=(n,f)=>{const a=performance.now();f();T[n]=Math.round(performance.now()-a)};t('celT',()=>celT());let n=0,m=0;t('lowG',()=>{for(const z of zoneMs.slice(0,3000)){const g=z.userData.lo;if(!g.__v){g.__v=1;n++;const c=g.clone();c.userData=g.userData;lowG(c,9);lowG(c,5)}}});return JSON.stringify([T,n,GRE_.length])})()

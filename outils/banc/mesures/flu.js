@@ -1,0 +1,3 @@
+(async()=>{qm=2;setQ();if(!playing)startGame(0);WX.on=0;P.x=60;P.z=217;P.y=getH(P.x,P.z)+.02;tod=.42;lod(P.x,P.z,true);bnStart();let k=0;const tail=[];
+while(BNC&&k<60){k++;const a=performance.now();step(1/60);const q=gpuA(),I=ren.info;I.autoReset=false;I.reset();const l=BNC.i;FX.render();bnT[0]=I.render.triangles;bnT[1]=I.render.calls;I.autoReset=true;gpuB(q);const g=ren.getContext();tail.push([l,g.drawingBufferWidth,q_,qf,ECO.on,FX.lv,grass.visible,sun.castShadow].join(','));bnTick(1.6,performance.now()-a);await new Promise(r=>setTimeout(r,0))}
+return JSON.stringify([k,[...new Set(tail)],bnR,BNV,sun.castShadow,grass.visible,q_,qf,FX.lv])})()

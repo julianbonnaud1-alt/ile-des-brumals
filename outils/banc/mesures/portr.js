@@ -1,0 +1,1 @@
+(()=>new Promise(r=>{const q=indexedDB.open('brumals-portraits',1);q.onsuccess=()=>{const t=q.result.transaction('p').objectStore('p'),K=t.getAllKeys(),A=t.getAll();A.onsuccess=()=>r(JSON.stringify([K.result.length,K.result.slice(0,6),A.result.slice(0,4).map(v=>String(v).length),Object.keys(SP).length]))};q.onerror=()=>r('err')}))()

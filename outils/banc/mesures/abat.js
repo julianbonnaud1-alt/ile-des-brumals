@@ -1,0 +1,8 @@
+(()=>{qm=2;setQ();if(!playing)startGame(0);WX.on=0;P.x=60;P.z=217;P.y=getH(P.x,P.z)+.02;tod=.42;const R=[];
+const n=nodes.filter(n=>NT[n.t].tool==='hache'&&!n.dead&&n.im.userData.N>1&&hypot(n.x-60,n.z-217)<60).sort((a,b)=>hypot(a.x-60,a.z-217)-hypot(b.x-60,b.z-217))[0];
+P.x=n.x+1.5;P.z=n.z;P.y=getH(P.x,P.z)+.02;for(const c of [...cs])if(c.team===0&&dist(c,P)<40)c.hp=c.hp;lod(P.x,P.z,true);step(1/60);
+const U=n.im.userData,ou=()=>{const find=(a,c)=>{for(let i=0;i<c;i++)if(abs(a[i*16+12]-n.x)<.01&&abs(a[i*16+14]-n.z)<.01)return[i,+hypot(a[i*16],a[i*16+1],a[i*16+2]).toFixed(2),+hypot(a[i*16+4],a[i*16+5],a[i*16+6]).toFixed(2),+a[i*16+5].toFixed(2)];return null};return U.L?{a:find(U.L.a.instanceMatrix.array,U.L.a.count),b:find(U.L.b.instanceMatrix.array,U.L.b.count),c:find(U.L.r.array,n.im.count),som:U.L.a.count+U.L.b.count+n.im.count,N:U.N}:{entier:find(U.M.array,U.N),N:U.N}};
+R.push(['avant',n.t,n.s.toFixed(2),ou()]);const b0=P.inv.bois||0;let k=0;while(!n.dead&&k++<30)gather(n,9);R.push(['coups',k,'bois',(P.inv.bois||0)-b0,n.dead]);
+for(let i=0;i<40;i++)step(1/60);R.push(['chute',ou()]);for(let i=0;i<150;i++)step(1/60);R.push(['tombé',ou(),n.fall,n.fa?n.fa.array[n.fi*4+3]:'-']);
+n.dead=.01;for(let i=0;i<120&&n.dead;i++)step(1/60);P.x+=70;lod(P.x,P.z,true);R.push(['repousse',n.dead,ou()]);P.x-=70;lod(P.x,P.z,true);R.push(['retour',ou(),n.fa?n.fa.array[n.fi*4+3]:'-']);
+let bad=0,tot=0;for(const G_ of ZG.values())for(const z of G_.userData.l){const u=z.userData;if(!u.L)continue;tot++;if(u.L.a.count+u.L.b.count+z.count!==u.N)bad++}R.push(['zones',tot,'fausses',bad]);return JSON.stringify(R)})()
