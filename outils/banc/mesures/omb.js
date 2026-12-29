@@ -1,0 +1,11 @@
+(()=>{qm=2;setQ();if(!playing)startGame(0);if(DUN)DUN=null;WX.on=0;WX.w=0;P.s.avd=1;P.s.sta=1;menu=null;P.x=60;P.z=217;P.y=getH(P.x,P.z)+.02;cy=.6;cp=-.12;tod=.45;lod(P.x,P.z,true);
+const near_=cs.filter(c=>hypot(c.x-P.x,c.z-P.z)<60);let k=0;for(const n of ['broussin','crabosse','cendrillard','echassif','luciorne','broussin','cendrillard','crabosse'])if(near_.length+k<8)spawn(n,3,P.x-4+k++,P.z-7);
+for(let i=0;i<6;i++){step(1/60);FX.render()}
+const zs=new Map();for(const G_ of ZG.values())for(const z of G_.userData.l){zs.set(z,'zone '+(z.userData.tr?'arbres':'autres'));if(z.userData.sm)zs.set(z.userData.sm,'sm '+(z.userData.tr?'arbres':'autres'));if(z.userData.L_){zs.set(z.userData.L_.a,'pres');zs.set(z.userData.L_.b,'moyen')}}
+const cr=new Set();for(const c of cs)c.o&&c.o.traverse(o=>cr.add(o));const he=new Set();hero.traverse(o=>he.add(o));const ch=new Set([...chunks].map(c=>c[0]));
+const cat=o=>zs.get(o)||(cr.has(o)?'creatures':he.has(o)?'heros':ch.has(o)?'terrain':o===grass?'herbe':o===flow?'fleurs':farL.includes(o)?'lointain':'divers '+o.type+' '+(o.material?.type||'')+' '+(o.parent===farT?'farT':''));
+const g=ren.getContext(),T={};let ph='',cur=null;const od=['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'].map(n=>[n,g[n]]);const rb=ren.renderBufferDirect;ren.renderBufferDirect=function(c,s,ge,m,o,gr){cur=o;ph=c===cam?'scene':c.isOrthographicCamera&&c===sun.shadow.camera?'ombre':c===sun2.shadow.camera?'loin':'ecran';return rb.apply(this,arguments)};
+for(const[n,f]of od)g[n]=function(...a){const E=/Elements/.test(n),c=E?a[1]:a[2],ins=/Instanced/.test(n)?a[a.length-1]:1,u=cur?.geometry?.index?min(c,cur.geometry.attributes.position.count):c;const k_=ph+' '+cat(cur),r=T[k_]??=[0,0,0];r[0]++;r[1]+=c/3*ins;r[2]+=u*ins;return f.apply(g,a)};
+for(let i=0;i<4;i++){step(1/60);FX.render()}for(const[n]of od)delete g[n];ren.renderBufferDirect=rb;
+const H={};hero.traverse(o=>{if(o.isMesh&&o.visible){const k=o.parent.name+'|'+o.material.type+'|'+(+o.castShadow);(H[k]??=[]).push(o.geometry.index?o.geometry.index.count/3:o.geometry.attributes.position.count/3)}});
+return JSON.stringify([Object.entries(T).sort((a,b)=>b[1][2]-a[1][2]).map(([k,r])=>k+': appels '+r[0]/4+' ktri '+(r[1]/4000).toFixed(1)+' ksom '+(r[2]/4000).toFixed(1)).slice(0,30),Object.entries(H).map(([k,v])=>k+' '+v.map(q=>q|0).join('+'))])})()

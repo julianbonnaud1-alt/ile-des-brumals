@@ -1,0 +1,1 @@
+(()=>{const w=t=>{const a=performance.now();while(performance.now()-a<t);};uT.value=9;for(const t of[.70,.74,.77,.79,.80]){tod=t;step(1/60);w(360);FX.render()}for(let i=0;i<8;i++){tod=.8;step(1/60);FX.render()}return JSON.stringify([tod,P.x,P.z])})()

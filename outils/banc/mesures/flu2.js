@@ -1,0 +1,3 @@
+(()=>{const g=ren.getContext();window.__e=[];window.__reel=!!gQ.x;let open=null,n=0;
+if(!gQ.x){gQ.x={TIME_ELAPSED_EXT:0x88BF,GPU_DISJOINT_EXT:0x8FBB};const gp=g.getParameter.bind(g);g.getParameter=p=>p===0x8FBB?false:gp(p);g.createQuery=()=>({t0:0,t:0});g.beginQuery=(k,q)=>{if(open)__e.push('ouvert deux fois');open=q;q.t0=performance.now()};g.endQuery=()=>{if(!open)__e.push('fin sans début');else open.t=(performance.now()-open.t0)*1e6;open=null;n++};g.getQueryParameter=(q,p)=>p===g.QUERY_RESULT_AVAILABLE?true:q.t;g.deleteQuery=()=>{}}
+qm=2;setQ();WX.on=0;menu=null;P.s.avd=1;P.s.sta=1;P.x=60;P.z=217;P.y=getH(P.x,P.z)+.02;tod=.42;lod(P.x,P.z,true);bnStart();window.devHold=0;return JSON.stringify([__reel,window.__reel,BNP.map(b=>b[1])])})()
