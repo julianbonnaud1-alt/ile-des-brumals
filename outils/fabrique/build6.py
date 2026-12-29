@@ -111,3 +111,8 @@ rep("if(H_>720){x>>=1;y>>=1}","if(H_>=720){x>>=1;y>>=1}")
 
 # --- halos et faisceaux à double face : une passe au lieu de deux (résultat identique, et plus de recherche de matière à chaque image)
 rep("const toon=pbr(0),","Object.defineProperty(THREE.MeshBasicMaterial.prototype,'forceSinglePass',{get(){return this.blending===THREE.AdditiveBlending||!this.depthWrite},set(){}});\nconst toon=pbr(0),")
+# --- réglage automatique : après un ralentissement passager, tout remonte par petits essais, de plus en plus espacés quand ils échouent
+rep("let slow=0;/* images trop lentes","let wT=15,trY=99;/* secondes fluides avant un essai de remontée ; secondes depuis le dernier essai */const rate=()=>{if(trY<14)wT=min(240,wT*2);trY=99;good=0};\nlet slow=0;/* images trop lentes")
+rep("if(++slow>2){slow=0;if(eG<3)eG++;","if(++slow>2){slow=0;rate();if(eG<3)eG++;")
+rep("if(fps<52&&q_>qMn()){if(++mou>1){mou=0;qcap=","trY++;if(fps<52&&eW>1280&&GPUF&&q_<=.6){if(++mou>1){mou=0;rate();eW=1280;q_=.68;qcap=.7;setQ()}}else if(fps<52&&q_>qMn()||fps<56&&q_>.6){if(++mou>1){mou=0;rate();qcap=")
+rep("if(fps>58&&++good>10){if(q_+.04<min(mx,qcap)){q_+=.04;good=0;setQ()}else if(GPUF&&eW<1600&&q_>.86){eW=1600;q_=.72;good=0;setQ()}}","if(fps>58){good++;if(good>10&&!eG&&!lvD&&q_+.04<min(mx,qcap)){q_+=.04;good=0;trY=0;setQ()}else if(good>10&&GPUF&&eW<1600&&q_>.86){eW=1600;q_=.72;good=0;trY=0;setQ()}else if(good>wT&&(lvD||eG||qcap<1)){good=0;trY=0;if(lvD)lvD--;else if(eG)eG--;else qcap=min(1,qcap+.07);setQ()}}")
